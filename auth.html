@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in or sign up — Solar Match</title>
+  <link rel="icon" href="assets/logo.webp">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js"></script>
+</head>
+<body data-page="auth" data-no-footer>
+
+  <div class="auth-wrap">
+    <div class="auth-art">
+      <img src="assets/logo.webp" alt="Solar Match logo">
+      <h2>Clean energy, clear choices.</h2>
+      <p>Join Solar Match to compare solar sellers and quotations across Egypt — or to reach customers who are ready to go solar.</p>
+      <ul class="check-list" style="margin-top:1rem">
+        <li>Free for buyers</li>
+        <li>Side-by-side quotation comparison</li>
+        <li>Financing options and payback estimates</li>
+      </ul>
+    </div>
+
+    <div class="auth-form">
+      <div class="box">
+        <div class="segmented" id="mode" style="margin-bottom:1.5rem">
+          <button data-mode="login">Log in</button>
+          <button data-mode="signup">Sign up</button>
+        </div>
+        <h2 id="title">Welcome back</h2>
+        <p class="muted" id="subtitle">Log in to your dashboard.</p>
+        <div id="msg"></div>
+
+        <form id="form" novalidate>
+          <div id="signup-only">
+            <label>I want to join as</label>
+            <div class="role-pick">
+              <label><input type="radio" name="role" value="buyer" checked><div class="opt"><span class="ico">🏠</span>Buyer<small>I want solar panels</small></div></label>
+              <label><input type="radio" name="role" value="seller"><div class="opt"><span class="ico">🏭</span>Seller<small>I sell solar systems</small></div></label>
+            </div>
+            <div class="form-grid" style="margin-bottom:1rem">
+              <div class="full"><label for="name">Full name</label><input id="name" autocomplete="name"></div>
+              <div class="full" id="company-wrap"><label for="company">Company name</label><input id="company" autocomplete="organization"></div>
+              <div><label for="phone">Phone</label><input id="phone" type="tel" placeholder="01xxxxxxxxx" autocomplete="tel"></div>
+              <div><label for="city">Governorate</label><select id="city"></select></div>
+            </div>
+          </div>
+          <div style="margin-bottom:1rem"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+          <div style="margin-bottom:1.4rem"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password"><div class="hint" id="pw-hint">At least 6 characters.</div></div>
+          <button class="btn btn-primary btn-block" type="submit" id="submit">Log in</button>
+        </form>
+
+        <p class="small muted" style="margin-top:1.2rem">Sellers in your governorate can see your energy needs and first name (never your email or phone) so they can send you offers.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(location.search);
+      let mode = params.get('mode') === 'signup' ? 'signup' : 'login';
+      if (params.get('role') === 'seller') $('input[name=role][value=seller]').checked = true;
+      $('#city').innerHTML = GOVERNORATES.map((g) => `<option>${g}</option>`).join('');
+
+      const already = Auth.user();
+      if (already) location.replace(already.role + '.html');
+
+      const role = () => $('input[name=role]:checked').value;
+      function render() {
+        $$('#mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+        $('#signup-only').classList.toggle('hidden', mode !== 'signup');
+        $('#company-wrap').classList.toggle('hidden', role() !== 'seller');
+        $('#title').textContent = mode === 'login' ? 'Welcome back' : 'Create your account';
+        $('#subtitle').textContent = mode === 'login' ? 'Log in to your dashboard.' : 'It only takes a minute.';
+        $('#submit').textContent = mode === 'login' ? 'Log in' : (role() === 'seller' ? 'Create seller account' : 'Create buyer account');
+        $('#password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+        $('#pw-hint').classList.toggle('hidden', mode === 'login');
+        $('#msg').innerHTML = '';
+        history.replaceState(null, '', `?mode=${mode}&role=${role()}`);
+      }
+      $('#mode').onclick = (e) => { const b = e.target.closest('button'); if (b) { mode = b.dataset.mode; render(); } };
+      $$('input[name=role]').forEach((r) => r.onchange = render);
+      render();
+
+      const err = (t) => { $('#msg').innerHTML = `<div class="form-msg err">${esc(t)}</div>`; };
+      const go = (u) => {
+        if (u.role === 'buyer') {
+          const calc = JSON.parse(sessionStorage.getItem('sm_calc_result') || 'null');
+          location.href = 'buyer.html' + (!u.needs || calc ? '#needs' : '');
+        } else location.href = 'seller.html';
+      };
+
+      const busy = (on) => { $('#submit').disabled = on; $('#submit').textContent = on ? 'Please wait…' : (mode === 'login' ? 'Log in' : (role() === 'seller' ? 'Create seller account' : 'Create buyer account')); };
+
+      $('#form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = $('#email').value.trim(), password = $('#password').value;
+        if (!/^\S+@\S+\.\S+$/.test(email)) return err('Please enter a valid email address.');
+        if (mode === 'login') {
+          busy(true);
+          const r = await Auth.login(email, password);
+          if (r.error) { busy(false); return err(r.error); }
+          return go(r.user);
+        }
+        const name = $('#name').value.trim();
+        if (name.length < 2) return err('Please enter your full name.');
+        if (password.length < 6) return err('Password must be at least 6 characters.');
+        if (role() === 'seller' && !$('#company').value.trim()) return err('Please enter your company name.');
+        busy(true);
+        const r = await Auth.signup({ role: role(), name, email, password, phone: $('#phone').value.trim(), city: $('#city').value, companyName: $('#company').value.trim() });
+        if (r.error) { busy(false); return err(r.error); }
+        go(r.user);
+      });
+    });
+  </script>
+</body>
+</html>

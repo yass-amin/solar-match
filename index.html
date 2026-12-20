@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solar Match — Find the right solar system in Egypt</title>
+  <meta name="description" content="Solar Match connects buyers who want to install solar panels with trusted solar sellers in Egypt. Compare quotations, plan your budget and explore financing.">
+  <link rel="icon" href="assets/logo.webp">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js"></script>
+</head>
+<body data-page="home">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow">☀️ Egypt's solar marketplace</span>
+        <h1>Find the right solar,<br>from the <span class="hl">right seller.</span></h1>
+        <p class="lead">Solar Match connects you with trusted solar panel sellers across Egypt. Tell us about your electricity bill, compare real quotations side by side, plan your budget and pick a financing option that works for you.</p>
+        <div class="hero-ctas">
+          <a href="auth.html?mode=signup&role=buyer" class="btn btn-green">I want solar panels →</a>
+          <a href="auth.html?mode=signup&role=seller" class="btn btn-outline">I sell solar systems</a>
+        </div>
+        <div class="trust">
+          <div><strong>3 types</strong>on-grid · hybrid · off-grid</div>
+          <div><strong>3 min</strong>to get your estimate</div>
+          <div><strong>Free</strong>for buyers</div>
+        </div>
+      </div>
+
+      <div class="quick-calc" id="quick-calc">
+        <span class="badge-float">Quick estimate</span>
+        <h3>How much solar do you need?</h3>
+        <p class="muted small">Type your average monthly electricity bill (<span dir="rtl" lang="ar">وصل الكهرباء</span>).</p>
+        <label for="qc-bill">Monthly bill</label>
+        <div class="input-group">
+          <input id="qc-bill" type="number" min="0" step="50" value="1500" inputmode="numeric">
+          <span class="suffix">EGP</span>
+        </div>
+        <div class="qc-result">
+          <div><b id="qc-kwh">–</b><span>kWh per month</span></div>
+          <div><b id="qc-kw">–</b><span>system size</span></div>
+          <div><b id="qc-cost">–</b><span>est. on-grid cost</span></div>
+          <div><b id="qc-payback">–</b><span>payback time</span></div>
+        </div>
+        <a href="calculator.html" class="btn btn-sun btn-block" style="margin-top:1.2rem" id="qc-more">Detailed calculator →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="bg-white">
+    <div class="container grid grid-3">
+      <div class="card">
+        <div class="icon-bubble">🔍</div>
+        <h3>Explore solutions</h3>
+        <p class="muted">See which system fits your home, farm or business — on-grid, hybrid or off-grid — with sizes and costs worked out from your real bill.</p>
+      </div>
+      <div class="card">
+        <div class="icon-bubble green">⚖️</div>
+        <h3>Compare sellers &amp; quotes</h3>
+        <p class="muted">Ratings, warranties, price per kW and installation time in one table. No more calling ten companies to get ten different answers.</p>
+      </div>
+      <div class="card">
+        <div class="icon-bubble navy">💳</div>
+        <h3>Plan &amp; finance</h3>
+        <p class="muted">Set a budget, see the monthly installment and how many years until the system pays for itself.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="container">
+      <div class="section-head center center-text" style="text-align:center">
+        <span class="eyebrow">How it works</span>
+        <h2>From your electricity bill to a working system in four steps</h2>
+      </div>
+      <div class="grid grid-4 steps">
+        <div class="step sun"><h3>Tell us your needs</h3><p class="muted">Your bill, property type, location and budget. Takes a couple of minutes.</p></div>
+        <div class="step"><h3>Get matched</h3><p class="muted">We show you sellers who serve your area and offer the system type you need.</p></div>
+        <div class="step green"><h3>Compare quotations</h3><p class="muted">Request quotes from one or several sellers and compare them side by side.</p></div>
+        <div class="step sun"><h3>Install &amp; save</h3><p class="muted">Accept the best offer, pick financing if you need it and track the installation.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLE CHOOSER -->
+  <section class="bg-white" id="join">
+    <div class="container">
+      <div class="section-head center" style="text-align:center">
+        <span class="eyebrow">Get started</span>
+        <h2>Are you buying or selling?</h2>
+        <p class="muted">Choose your side — each has its own dashboard built for what you need.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card role-card buyer">
+          <span class="big-emoji">🏠</span>
+          <h3>I'm a buyer</h3>
+          <p class="muted">Homeowners, farms, shops and factories looking to go solar.</p>
+          <ul>
+            <li>Enter your bill, property, location and budget</li>
+            <li>Explore recommended solar solutions</li>
+            <li>Find, compare and contact sellers</li>
+            <li>Request and compare quotations</li>
+            <li>Explore financing options</li>
+          </ul>
+          <a href="auth.html?mode=signup&role=buyer" class="btn btn-green">Join as a buyer</a>
+        </div>
+        <div class="card role-card seller">
+          <span class="big-emoji">🏭</span>
+          <h3>I'm a seller</h3>
+          <p class="muted">Solar installers, distributors and EPC companies in Egypt.</p>
+          <ul>
+            <li>Create your company profile</li>
+            <li>Add panels and products with prices &amp; specs</li>
+            <li>Receive buyer requests and new leads</li>
+            <li>Send quotations to customers</li>
+            <li>Manage your orders in one place</li>
+          </ul>
+          <a href="auth.html?mode=signup&role=seller" class="btn btn-sun">Join as a seller</a>
+        </div>
+      </div>
+      <p class="center muted small" style="margin-top:1.5rem">Already have an account? <a href="auth.html?mode=login">Log in</a></p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section>
+    <div class="container">
+      <div class="cta-band">
+        <div>
+          <h2>Not sure how big a system you need?</h2>
+          <p style="margin:0">List your appliances or type your bill — our calculator does the rest.</p>
+        </div>
+        <a href="calculator.html" class="btn btn-sun">Open the calculator</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const qc = () => {
+      const bill = Number($('#qc-bill').value) || 0;
+      const kwh = kwhFromBill(bill);
+      const s = solarSizing(kwh, 1, 'ongrid');
+      $('#qc-kwh').textContent = fmt(kwh);
+      $('#qc-kw').textContent = bill ? fmt(s.systemKw, 1) + ' kW' : '–';
+      $('#qc-cost').textContent = bill ? 'EGP ' + fmt(Math.round(s.cost / 1000)) + 'k' : '–';
+      $('#qc-payback').textContent = bill && isFinite(s.paybackYears) ? fmt(s.paybackYears, 1) + ' yrs' : '–';
+      $('#qc-more').href = 'calculator.html?bill=' + bill;
+    };
+    document.addEventListener('DOMContentLoaded', () => { $('#qc-bill').addEventListener('input', qc); qc(); });
+  </script>
+</body>
+</html>

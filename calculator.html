@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electricity &amp; Solar Calculator — Solar Match</title>
+  <meta name="description" content="Calculate your home's electricity consumption from your appliances or your electricity bill, and find the solar system size you need in Egypt.">
+  <link rel="icon" href="assets/logo.webp">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js"></script>
+</head>
+<body data-page="calculator">
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="eyebrow">⚡ Calculator</span>
+      <h1>Electricity &amp; solar calculator</h1>
+      <p>Work out how much electricity your appliances use, what your electricity bill (<span dir="rtl" lang="ar">وصل الكهرباء</span>) should be, and what size of solar system would cover it.</p>
+    </div>
+  </div>
+
+  <section style="padding-top:2.5rem">
+    <div class="container calc-layout">
+      <div>
+        <div class="toolbar" style="justify-content:space-between">
+          <div class="segmented" id="mode">
+            <button class="active" data-mode="appliances">🔌 My appliances</button>
+            <button data-mode="bill">🧾 My electricity bill</button>
+          </div>
+        </div>
+
+        <!-- MODE: appliances -->
+        <div class="card" id="mode-appliances">
+          <h3>Your electrical appliances</h3>
+          <p class="muted small">Add what you have at home, how many, and roughly how many hours a day each one runs. Tap a suggestion to add it. Wattage is printed on the label on the back of each device.</p>
+          <div class="preset-chips" id="presets"></div>
+          <div class="table-wrap">
+            <table class="appl-table">
+              <thead><tr><th>Appliance</th><th>Watts</th><th>Qty</th><th>Hours / day</th><th>kWh / month</th><th></th></tr></thead>
+              <tbody id="appl-body"></tbody>
+            </table>
+          </div>
+          <div class="toolbar" style="margin:1rem 0 0">
+            <button class="btn btn-outline btn-sm" id="add-row">+ Add custom appliance</button>
+            <button class="btn btn-ghost btn-sm" id="clear-rows">Clear all</button>
+          </div>
+          <p class="hint">Tip: a fridge's compressor only runs part of the time, so ~10 hours/day is a realistic average.</p>
+        </div>
+
+        <!-- MODE: bill -->
+        <div class="card hidden" id="mode-bill">
+          <h3>From your electricity bill</h3>
+          <p class="muted small">Enter the amount on your monthly bill — or the kWh reading if you know it — and we'll work backwards.</p>
+          <div class="form-grid">
+            <div>
+              <label for="bill-egp">Monthly bill amount</label>
+              <div class="input-group"><input id="bill-egp" type="number" min="0" step="10" value="1500"><span class="suffix">EGP</span></div>
+            </div>
+            <div>
+              <label for="bill-kwh">…or monthly consumption</label>
+              <div class="input-group"><input id="bill-kwh" type="number" min="0" step="10" placeholder="optional"><span class="suffix">kWh</span></div>
+              <div class="hint">If you fill this, it's used instead of the amount.</div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <h3 style="font-size:1.05rem">Electricity tariff used (residential, EGP per kWh)</h3>
+          <div class="table-wrap" style="margin-top:.6rem">
+            <table class="small">
+              <thead><tr><th>Monthly consumption</th><th>How it's charged</th><th>Rate</th></tr></thead>
+              <tbody id="tariff-body"></tbody>
+            </table>
+          </div>
+          <p class="hint">Based on the residential tariff of <span id="tariff-date"></span>. Rates change from time to time, and customer-service fees aren't included, so treat results as an estimate.</p>
+        </div>
+
+        <!-- options -->
+        <div class="card" style="margin-top:1.4rem">
+          <h3>Solar options</h3>
+          <div class="form-grid">
+            <div class="full">
+              <label>System type</label>
+              <div class="segmented" id="sys-type">
+                <button class="active" data-type="ongrid">On-grid</button>
+                <button data-type="hybrid">Hybrid</button>
+                <button data-type="offgrid">Off-grid</button>
+              </div>
+              <p class="hint" id="sys-desc"></p>
+            </div>
+            <div class="full">
+              <label for="coverage">How much of your consumption should solar cover? <span id="coverage-val" style="color:var(--green)"></span></label>
+              <input id="coverage" type="range" min="25" max="100" step="5" value="100">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTS -->
+      <aside class="result-panel" aria-live="polite">
+        <h3>Your results</h3>
+        <div class="small" style="opacity:.8">Monthly consumption</div>
+        <div class="result-big"><span id="r-kwh">0</span> <small style="font-size:1rem">kWh</small></div>
+        <div class="small" style="opacity:.8">Estimated bill: <b style="color:#fff" id="r-bill">EGP 0</b> / month</div>
+        <div class="tier-bar" id="r-tiers"></div>
+        <div class="small" id="r-tier-legend" style="opacity:.75"></div>
+
+        <div class="result-rows">
+          <div id="r-load-row"><span>Peak load (all on at once)</span><b id="r-load"></b></div>
+          <div><span>Recommended solar system</span><b id="r-kw"></b></div>
+          <div><span>Panels (550 W each)</span><b id="r-panels"></b></div>
+          <div><span>Roof space needed</span><b id="r-roof"></b></div>
+          <div><span>Inverter size</span><b id="r-inv"></b></div>
+          <div id="r-batt-row"><span>Battery storage</span><b id="r-batt"></b></div>
+          <div><span>Estimated system cost</span><b id="r-cost"></b></div>
+          <div><span>Bill after solar</span><b id="r-after"></b></div>
+          <div><span>Yearly savings</span><b id="r-save" style="color:var(--sun-2)"></b></div>
+          <div><span>Payback time</span><b id="r-payback"></b></div>
+          <div><span>CO₂ avoided per year</span><b id="r-co2"></b></div>
+        </div>
+        <a class="btn btn-sun btn-block" id="use-results" href="#">Find sellers for this system →</a>
+        <p class="small" style="opacity:.65;margin:.8rem 0 0">Estimates assume <span id="psh"></span> peak sun hours/day and typical Egyptian market prices. Your seller will confirm exact sizing after a site survey.</p>
+      </aside>
+    </div>
+  </section>
+
+  <script src="js/calculator.js"></script>
+</body>
+</html>

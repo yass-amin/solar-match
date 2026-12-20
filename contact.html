@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact us — Solar Match</title>
+  <link rel="icon" href="assets/logo.webp">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/app.js"></script>
+</head>
+<body data-page="contact">
+
+  <div class="page-hero">
+    <div class="container">
+      <span class="eyebrow">Contact us</span>
+      <h1>We'd love to hear from you</h1>
+      <p>Questions about going solar, joining as a seller, or anything else — send us a message and we'll get back to you.</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="container grid" style="grid-template-columns: 1.4fr 1fr; gap: 2rem" id="contact-grid">
+      <div class="card">
+        <h3>Send us a message</h3>
+        <div id="c-msg"></div>
+        <form id="contact-form" class="form-grid" novalidate>
+          <div><label for="c-name">Full name</label><input id="c-name" required autocomplete="name"></div>
+          <div><label for="c-email">Email</label><input id="c-email" type="email" required autocomplete="email"></div>
+          <div><label for="c-phone">Phone (optional)</label><input id="c-phone" type="tel" autocomplete="tel"></div>
+          <div><label for="c-topic">I am a…</label>
+            <select id="c-topic"><option>Buyer</option><option>Seller</option><option>Partner / bank</option><option>Other</option></select></div>
+          <div class="full"><label for="c-text">Message</label><textarea id="c-text" required placeholder="How can we help?"></textarea></div>
+          <div class="full"><button class="btn btn-green" type="submit">Send message</button></div>
+        </form>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card">
+          <div class="icon-bubble">✉️</div>
+          <h3>Email</h3>
+          <p class="muted"><a id="c-email-link" href="#"></a><br>We reply within one working day.</p>
+        </div>
+        <div class="card">
+          <div class="icon-bubble green">📞</div>
+          <h3>Phone</h3>
+          <p class="muted"><a id="c-phone-link" href="#"></a><br>Sunday – Thursday, 9 am – 6 pm</p>
+        </div>
+        <div class="card">
+          <div class="icon-bubble navy">💬</div>
+          <h3>Follow us</h3>
+          <div class="socials" id="c-socials" style="color:var(--heading)"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    @media (max-width: 860px) { #contact-grid { grid-template-columns: 1fr !important; } }
+    #c-socials a { background: var(--surface-2); }
+  </style>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      $('#c-email-link').textContent = CONTACT.email; $('#c-email-link').href = 'mailto:' + CONTACT.email;
+      $('#c-phone-link').textContent = CONTACT.phone; $('#c-phone-link').href = 'tel:' + CONTACT.phone.replace(/\s/g, '');
+      $('#c-socials').innerHTML = SOCIALS.map(([k, h]) => `<a href="${h}" target="_blank" rel="noopener" aria-label="${k}">${ICONS[k]}</a>`).join('');
+      const u = Auth.user();
+      if (u) { $('#c-name').value = u.name || ''; $('#c-email').value = u.email || ''; $('#c-phone').value = u.phone || ''; $('#c-topic').value = u.role === 'seller' ? 'Seller' : 'Buyer'; }
+
+      $('#contact-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = $('#c-name').value.trim(), email = $('#c-email').value.trim(), text = $('#c-text').value.trim();
+        const box = $('#c-msg');
+        if (!name || !/^\S+@\S+\.\S+$/.test(email) || !text) {
+          box.innerHTML = '<div class="form-msg err">Please fill in your name, a valid email and a message.</div>';
+          return;
+        }
+        const btn = $('#contact-form button[type=submit]');
+        btn.disabled = true; btn.textContent = 'Sending…';
+        API.call('contact', { name, email, phone: $('#c-phone').value.trim(), topic: $('#c-topic').value, text })
+          .then(() => {
+            box.innerHTML = `<div class="form-msg ok">Thanks ${esc(name.split(' ')[0])}! Your message has been received — we'll get back to you soon.</div>`;
+            $('#c-text').value = '';
+          })
+          .catch((err) => { box.innerHTML = `<div class="form-msg err">${esc(err.message)}</div>`; })
+          .finally(() => { btn.disabled = false; btn.textContent = 'Send message'; });
+      });
+    });
+  </script>
+</body>
+</html>
